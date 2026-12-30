@@ -1,0 +1,21 @@
+# Secrets & local config
+.env
+*.env.local
+
+# SQLite runtime database
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

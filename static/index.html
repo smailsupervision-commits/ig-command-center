@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IG Command Center — Personal Instagram Studio &amp; Alert Agent</title>
+  <meta name="description" content="Private, official-API Instagram analytics, real-time comment and follower alerts, exact export diffing, moderation, and publishing studio." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171614'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23ffffff'%3EIG%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="lock-screen" id="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <form class="lock-card" id="lock-form">
+      <div class="brand-mark" style="margin:0 auto 14px;">IG</div>
+      <h2 id="lock-title" style="margin:0 0 6px;">Dashboard Locked</h2>
+      <p style="margin:0 0 18px; color:var(--ink-secondary); font-size:13px;">Enter your private PIN to unlock IG Command Center.</p>
+      <input type="password" id="lock-pin-input" class="input" placeholder="Enter PIN" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px;">Unlock</button>
+      <div id="lock-error" style="margin-top:10px; color:var(--loss); font-size:12.5px;"></div>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">IG</div>
+        <div class="brand-text">
+          <strong>Command Center</strong>
+          <span>Official API · Local First</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="overview" id="nav-overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-btn" data-view="activity" id="nav-activity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Activity &amp; Alerts
+          <span class="nav-badge" id="unread-badge" style="display:none;">0</span>
+        </button>
+        <button class="nav-btn" data-view="followers" id="nav-followers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Followers &amp; Diffs
+        </button>
+        <button class="nav-btn" data-view="posts" id="nav-posts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Posts &amp; Insights
+        </button>
+        <button class="nav-btn" data-view="comments" id="nav-comments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Comments
+        </button>
+        <button class="nav-btn" data-view="publish" id="nav-publish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Publish Studio
+        </button>
+        <button class="nav-btn" data-view="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings &amp; Setup
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="mode-pill demo" id="sidebar-mode-pill">DEMO</span>
+          <span class="sse-status" id="sse-status">
+            <span class="sse-dot" id="sse-dot"></span>
+            <span id="sse-label">Connecting</span>
+          </span>
+        </div>
+        <div id="last-sync-text" style="font-size:11px; color:var(--ink-tertiary);">Ready</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">Overview</h1>
+            <div class="topbar-sub" id="topbar-sub">Official Instagram Platform monitor &amp; studio</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select id="range-select" class="select" style="width:auto; padding:6px 10px; font-size:12.5px;" aria-label="Date range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+          <button class="btn" id="btn-sync">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Sync Now
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="banner demo" id="demo-banner" style="display:none;">
+          <div>
+            <strong>Demo Data Active</strong> — Viewing sample creator account <code>@arjun.frames</code> so you can explore charts, alerts, and export diffs immediately.
+          </div>
+          <button class="btn btn-sm" id="banner-connect-btn">Connect Real Account</button>
+        </div>
+        <div class="banner error" id="error-banner" style="display:none;"></div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section class="view-section active" id="view-overview">
+          <div class="card profile-strip" id="profile-strip">
+            <div class="profile-identity">
+              <img class="avatar" id="acct-avatar" src="/static/demo/avatar.jpg" alt="Profile avatar" />
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                  <span class="profile-name" id="acct-name">—</span>
+                  <span class="profile-handle" id="acct-handle">@—</span>
+                  <span class="tag" id="acct-type">CREATOR</span>
+                </div>
+                <p class="profile-bio" id="acct-bio"></p>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><strong id="acct-followers">—</strong><span>Followers</span></div>
+              <div class="profile-stat"><strong id="acct-following">—</strong><span>Following</span></div>
+              <div class="profile-stat"><strong id="acct-posts">—</strong><span>Posts</span></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Net Follower Change</div>
+              <div class="kpi-value" id="kpi-net">—</div>
+              <div class="kpi-meta"><span class="delta-gain" id="kpi-gained">+0</span> gained · <span class="delta-loss" id="kpi-lost">-0</span> lost</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Accounts Reached</div>
+              <div class="kpi-value" id="kpi-reach">—</div>
+              <div class="kpi-meta"><span id="kpi-views">—</span> total views</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Engagement Rate</div>
+              <div class="kpi-value" id="kpi-eng-rate">—</div>
+              <div class="kpi-meta"><span id="kpi-engaged">—</span> accounts engaged</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unread Alerts</div>
+              <div class="kpi-value" id="kpi-unread">0</div>
+              <div class="kpi-meta" id="kpi-diff-summary">Upload export for exact handles</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Follower Growth</h2>
+                  <div class="card-sub">Daily total from official Insights</div>
+                </div>
+                <span class="tag" id="chart-growth-badge">—</span>
+              </div>
+              <div class="chart-wrap" id="follower-chart-wrap">
+                <svg class="chart-svg" id="follower-chart"></svg>
+                <div class="chart-tooltip" id="follower-tooltip"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Daily Gains vs. Unfollows</h2>
+                  <div class="card-sub">Official count deltas per day</div>
+                </div>
+              </div>
+              <div class="chart-wrap" id="delta-chart-wrap">
+                <svg class="chart-svg" id="delta-chart"></svg>
+                <div class="chart-tooltip" id="delta-tooltip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Alerts</h2>
+                  <div class="card-sub">Comments, follower deltas, likes, mentions &amp; DMs</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm" id="btn-sim-quick">Simulate Alert</button>
+                  <button class="btn btn-sm btn-ghost" data-goto="activity">View all →</button>
+                </div>
+              </div>
+              <div class="event-list" id="overview-events"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card" id="top-post-card">
+                <div class="card-header">
+                  <h2 class="card-title">Top Performing Post</h2>
+                  <span class="tag accent">HIGHEST INTERACTIONS</span>
+                </div>
+                <div id="top-post-body"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Audience Demographics</h2>
+                    <div class="card-sub">Top cities &amp; age brackets</div>
+                  </div>
+                  <div style="display:flex; gap:4px;">
+                    <button class="chip active" data-demo-tab="city">Cities</button>
+                    <button class="chip" data-demo-tab="country">Countries</button>
+                    <button class="chip" data-demo-tab="age_gender">Age</button>
+                  </div>
+                </div>
+                <div class="demo-bars" id="demographics-bars"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ACTIVITY -->
+        <section class="view-section" id="view-activity">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Activity &amp; Notification Log</h2>
+                <div class="card-sub">Real-time webhook events &amp; official polling deltas</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="btn btn-sm" id="btn-mark-all-read">Mark All Read</button>
+                <a class="btn btn-sm" href="/api/export/events?fmt=csv">Export CSV</a>
+                <a class="btn btn-sm" href="/api/export/events?fmt=json">Export JSON</a>
+              </div>
+            </div>
+
+            <div class="filter-row" id="event-filters">
+              <button class="chip active" data-etype="">All</button>
+              <button class="chip" data-etype="unread">Unread</button>
+              <button class="chip" data-etype="comment">Comments</button>
+              <button class="chip" data-etype="follower_gain">New Followers</button>
+              <button class="chip" data-etype="follower_loss">Lost Followers</button>
+              <button class="chip" data-etype="like_change">Likes</button>
+              <button class="chip" data-etype="mention">@Mentions</button>
+              <button class="chip" data-etype="message">DMs</button>
+              <button class="chip" data-etype="diff_report">Diffs</button>
+            </div>
+
+            <div class="filter-row" id="sim-row" style="padding:10px 12px; background:var(--bg); border-radius:var(--radius-sm);">
+              <span style="font-size:12px; color:var(--ink-secondary); font-weight:600; margin-right:4px;">Test Live SSE (Demo):</span>
+              <button class="btn btn-sm" data-sim="comment">+ Comment</button>
+              <button class="btn btn-sm" data-sim="follower_gain">+ Followers</button>
+              <button class="btn btn-sm" data-sim="follower_loss">- Unfollow</button>
+              <button class="btn btn-sm" data-sim="like_change">+ Likes</button>
+              <button class="btn btn-sm" data-sim="mention">+ Mention</button>
+              <button class="btn btn-sm" data-sim="message">+ DM</button>
+            </div>
+
+            <div class="event-list" id="activity-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: FOLLOWERS & DIFFS -->
+        <section class="view-section" id="view-followers">
+          <div class="grid-equal-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Upload Meta Data Export</h2>
+                  <div class="card-sub">100% exact usernames · Zero ban risk · No password needed</div>
+                </div>
+              </div>
+              <form id="snapshot-form" style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <label class="field-label" for="snap-label">Snapshot Label</label>
+                  <input class="input" id="snap-label" name="source_label" placeholder="e.g. Meta Export — Dec 27" value="Meta Export Snapshot" />
+                </div>
+                <div class="dropzone" id="zip-dropzone">
+                  <div style="font-weight:600; margin-bottom:4px;">Drop your Instagram export <code>.zip</code> here</div>
+                  <div style="font-size:12px; color:var(--ink-tertiary); margin-bottom:10px;">Auto-reads <code>followers_*.json</code> and <code>following.json</code> inside Meta's archive</div>
+                  <input type="file" id="snap-zip" name="export_zip" accept=".zip" class="input" style="max-width:300px; margin:0 auto;" />
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label class="field-label" for="snap-followers-file">Or followers JSON / CSV / TXT</label>
+                    <input type="file" id="snap-followers-file" name="followers_file" accept=".json,.csv,.txt" class="input" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="snap-following-file">Or following JSON / CSV / TXT</label>
+                    <input type="file" id="snap-following-file" name="following_file" accept=".json,.csv,.txt" class="input" />
+                  </div>
+                </div>
+                <details style="font-size:12.5px;">
+                  <summary style="cursor:pointer; color:var(--ink-secondary); font-weight:600;">Or paste plain usernames directly</summary>
+                  <div class="form-grid" style="margin-top:10px;">
+                    <div>
+                      <label class="field-label" for="snap-followers-text">Followers (one per line)</label>
+                      <textarea class="textarea" id="snap-followers-text" name="followers_text" placeholder="alice&#10;bob_photos"></textarea>
+                    </div>
+                    <div>
+                      <label class="field-label" for="snap-following-text">Following (one per line)</label>
+                      <textarea class="textarea" id="snap-following-text" name="following_text" placeholder="alice&#10;brand_page"></textarea>
+                    </div>
+                  </div>
+                </details>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <span style="font-size:11.5px; color:var(--ink-tertiary);">Meta path: Accounts Center → Your information → Download your information (JSON)</span>
+                  <button type="submit" class="btn btn-primary" id="btn-upload-snap">Analyze &amp; Diff</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Snapshot History &amp; Compare</h2>
+                  <div class="card-sub">Compare any two saved exports</div>
+                </div>
+                <a class="btn btn-sm" href="/api/export/diff?fmt=csv">Export Diff CSV</a>
+              </div>
+              <div class="form-grid" style="margin-bottom:14px;">
+                <div>
+                  <label class="field-label" for="compare-prev">Baseline (Older)</label>
+                  <select class="select" id="compare-prev"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="compare-curr">Target (Newer)</label>
+                  <select class="select" id="compare-curr"></select>
+                </div>
+              </div>
+              <button class="btn btn-sm" id="btn-compare-snaps" style="margin-bottom:14px;">Compare Selected Snapshots</button>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Label</th><th>Followers</th><th>Following</th><th>Date</th></tr>
+                  </thead>
+                  <tbody id="snapshots-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Exact Username Diff Report</h2>
+                <div class="card-sub" id="diff-meta-label">—</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input class="input" id="diff-search" placeholder="Filter handles…" style="width:190px; padding:6px 10px;" />
+                <button class="btn btn-sm" id="btn-copy-diff">Copy List</button>
+              </div>
+            </div>
+            <div class="tab-strip" id="diff-tabs">
+              <button class="tab-btn active" data-diff="gained">New Followers (<span id="cnt-gained">0</span>)</button>
+              <button class="tab-btn" data-diff="lost">Lost / Unfollowers (<span id="cnt-lost">0</span>)</button>
+              <button class="tab-btn" data-diff="not_following_back">Don't Follow Back (<span id="cnt-nfb">0</span>)</button>
+              <button class="tab-btn" data-diff="fans">Fans (<span id="cnt-fans">0</span>)</button>
+              <button class="tab-btn" data-diff="new_following">New Following (<span id="cnt-nf">0</span>)</button>
+              <button class="tab-btn" data-diff="unfollowed_by_me">You Unfollowed (<span id="cnt-ubm">0</span>)</button>
+            </div>
+            <div class="handle-grid" id="diff-handles"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: POSTS & INSIGHTS -->
+        <section class="view-section" id="view-posts">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div class="card-sub">Click any post or Reel for detailed Insights &amp; comment moderation. Note: Meta API exposes total like counts, not individual liker usernames.</div>
+            <div style="display:flex; gap:6px;">
+              <a class="btn btn-sm" href="/api/export/media?fmt=csv">Export CSV</a>
+              <a class="btn btn-sm" href="/api/export/insights?fmt=json">Insights JSON</a>
+            </div>
+          </div>
+          <div class="grid-3" id="media-grid"></div>
+        </section>
+
+        <!-- VIEW: COMMENTS -->
+        <section class="view-section" id="view-comments">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Unified Comment Inbox</h2>
+                <div class="card-sub">Reply, hide, unhide, or delete comments across your posts</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input class="input" id="comment-search" placeholder="Search text or @user…" style="width:220px; padding:6px 10px;" />
+                <a class="btn btn-sm" href="/api/export/comments?fmt=csv">Export CSV</a>
+              </div>
+            </div>
+            <div id="comments-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: PUBLISH STUDIO -->
+        <section class="view-section" id="view-publish">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Publish to Instagram</h2>
+                  <div class="card-sub">Uses Meta's official 2-step container publishing API</div>
+                </div>
+              </div>
+              <form id="publish-form" style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label class="field-label" for="pub-type">Media Format</label>
+                  <select class="select" id="pub-type">
+                    <option value="IMAGE">Photo Feed Post</option>
+                    <option value="REELS">Reel (Video)</option>
+                  </select>
+                </div>
+                <div id="pub-image-group">
+                  <label class="field-label" for="pub-image-url">Public HTTPS Image URL</label>
+                  <input class="input" id="pub-image-url" type="url" placeholder="https://example.com/photo.jpg" />
+                  <span class="field-hint">Meta fetches media directly from this URL. Leave HTTPS accessible.</span>
+                </div>
+                <div id="pub-video-group" style="display:none;">
+                  <label class="field-label" for="pub-video-url">Public HTTPS Video URL (MP4)</label>
+                  <input class="input" id="pub-video-url" type="url" placeholder="https://example.com/reel.mp4" />
+                </div>
+                <div>
+                  <label class="field-label" for="pub-caption">Caption</label>
+                  <textarea class="textarea" id="pub-caption" rows="5" placeholder="Write your caption and hashtags…"></textarea>
+                  <span class="field-hint"><span id="pub-char-count">0</span> / 2200 characters</span>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button type="submit" class="btn btn-accent">Publish Now</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Live Post Preview</h2>
+              </div>
+              <div class="ig-preview-card">
+                <div class="ig-preview-head">
+                  <img id="prev-avatar" src="/static/demo/avatar.jpg" alt="Preview avatar" />
+                  <strong style="font-family:var(--font-mono); font-size:12.5px;" id="prev-handle">@arjun.frames</strong>
+                </div>
+                <div class="ig-preview-media" id="prev-media">Enter a media URL to preview</div>
+                <div class="ig-preview-foot">
+                  <strong style="font-family:var(--font-mono); font-size:12px;" id="prev-handle-foot">arjun.frames</strong>
+                  <span id="prev-caption" style="color:var(--ink-secondary); white-space:pre-line;"> Your caption will appear here.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS & SETUP -->
+        <section class="view-section" id="view-settings">
+          <div class="grid-equal-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Instagram Platform Connection</h2>
+                  <div class="card-sub">Secrets are masked in the UI and never echoed back</div>
+                </div>
+              </div>
+              <form id="settings-form" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="form-grid">
+                  <div>
+                    <label class="field-label" for="set-app-mode">Workspace Mode</label>
+                    <select class="select" id="set-app-mode" name="app_mode">
+                      <option value="demo">Demo Mode (Sample Data)</option>
+                      <option value="live">Live Mode (Official Meta API)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-supervise-mode">Supervision Mode</label>
+                    <select class="select" id="set-supervise-mode" name="supervise_mode">
+                      <option value="own">Own Account (Full Control + Webhooks)</option>
+                      <option value="username_discovery">Username Only (No Target Login — Business Discovery)</option>
+                    </select>
+                  </div>
+                  <div class="full">
+                    <label class="field-label" for="set-target-username">Supervised Target @username (for Username-Only Mode)</label>
+                    <input class="input" id="set-target-username" name="target_username" placeholder="e.g. natgeo (no login or password needed for this target account)" />
+                    <span class="field-hint">Uses Meta's official Business Discovery API (requires your own Facebook Login / Unified Login token + IG User ID below). Tracks public profile, followers/deltas, new posts, Reels views, like &amp; comment counts. Does not expose comment text, private/personal accounts, or follower/liker username lists.</span>
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-auth-mode">Meta Login Flow</label>
+                    <select class="select" id="set-auth-mode" name="ig_auth_mode">
+                      <option value="instagram_login">Instagram Login (graph.instagram.com)</option>
+                      <option value="facebook_login">Facebook Login (graph.facebook.com)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-ig-user-id">Instagram User ID</label>
+                    <input class="input" id="set-ig-user-id" name="ig_user_id" placeholder="Auto-filled on Instagram Login" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-graph-version">Graph API Version</label>
+                    <input class="input" id="set-graph-version" name="ig_graph_version" placeholder="v26.0" />
+                  </div>
+                  <div class="full">
+                    <label class="field-label" for="set-ig-token">Long-Lived Access Token</label>
+                    <input class="input" id="set-ig-token" name="ig_access_token" placeholder="Paste Meta long-lived access token" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-app-id">Meta App ID</label>
+                    <input class="input" id="set-app-id" name="meta_app_id" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-app-secret">Meta App Secret (HMAC)</label>
+                    <input class="input" id="set-app-secret" name="meta_app_secret" placeholder="Required for webhook verification" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-webhook-token">Webhook Verify Token</label>
+                    <input class="input" id="set-webhook-token" name="webhook_verify_token" placeholder="Random secret string" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-poll-interval">Poll Interval (seconds)</label>
+                    <input class="input" id="set-poll-interval" name="poll_interval_seconds" type="number" min="120" step="60" />
+                  </div>
+                  <div class="full">
+                    <label class="field-label" for="set-pin">Optional Dashboard PIN Lock</label>
+                    <input class="input" id="set-pin" name="dashboard_pin" placeholder="Leave blank for open local access" />
+                  </div>
+                </div>
+
+                <hr style="border:0; border-top:1px solid var(--border); margin:6px 0;" />
+                <div style="font-weight:700; font-size:13.5px;">External Alert Channels (Optional, 0 MB extra)</div>
+
+                <div class="form-grid">
+                  <div>
+                    <label class="field-label" for="set-tg-token">Telegram Bot Token</label>
+                    <input class="input" id="set-tg-token" name="telegram_bot_token" placeholder="123456:ABC..." />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-tg-chat">Telegram Chat ID</label>
+                    <input class="input" id="set-tg-chat" name="telegram_chat_id" placeholder="e.g. 987654321" />
+                  </div>
+                  <div class="full">
+                    <label class="field-label" for="set-discord">Discord Webhook URL</label>
+                    <input class="input" id="set-discord" name="discord_webhook_url" placeholder="https://discord.com/api/webhooks/..." />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-host">SMTP Host</label>
+                    <input class="input" id="set-smtp-host" name="smtp_host" placeholder="smtp.gmail.com" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-port">SMTP Port</label>
+                    <input class="input" id="set-smtp-port" name="smtp_port" type="number" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-user">SMTP User</label>
+                    <input class="input" id="set-smtp-user" name="smtp_user" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-pass">SMTP Password / App Password</label>
+                    <input class="input" id="set-smtp-pass" name="smtp_password" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-from">Email From</label>
+                    <input class="input" id="set-smtp-from" name="smtp_from" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="set-smtp-to">Email To</label>
+                    <input class="input" id="set-smtp-to" name="smtp_to" />
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; margin-top:6px;">
+                  <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <button type="button" class="btn btn-sm" data-test-ch="telegram">Test Telegram</button>
+                    <button type="button" class="btn btn-sm" data-test-ch="discord">Test Discord</button>
+                    <button type="button" class="btn btn-sm" data-test-ch="email">Test Email</button>
+                    <button type="button" class="btn btn-sm" id="btn-desktop-notif">Enable Browser Alerts</button>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+              </form>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Alert Preferences</h2></div>
+                <div id="alert-toggles">
+                  <label class="toggle-row"><span>Follower gain / loss alerts</span><input type="checkbox" data-pref="notify_on_follower_change" /></label>
+                  <label class="toggle-row"><span>New comment alerts</span><input type="checkbox" data-pref="notify_on_comment" /></label>
+                  <label class="toggle-row"><span>Post like-count increases</span><input type="checkbox" data-pref="notify_on_like_change" /></label>
+                  <label class="toggle-row"><span>@Mention alerts</span><input type="checkbox" data-pref="notify_on_mention" /></label>
+                  <label class="toggle-row"><span>Direct message alerts</span><input type="checkbox" data-pref="notify_on_message" /></label>
+                  <label class="toggle-row"><span>Snapshot diff summary alerts</span><input type="checkbox" data-pref="notify_on_diff_upload" /></label>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Quick Meta Setup Guide</h2></div>
+                <ol style="margin:0; padding-left:18px; font-size:12.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:7px;">
+                  <li>Ensure your Instagram account is switched to <strong>Creator</strong> or <strong>Business</strong>.</li>
+                  <li>Create a free app on <strong>developers.facebook.com</strong> and add <strong>Instagram Platform</strong>.</li>
+                  <li>Generate a long-lived access token with scopes: <code>instagram_business_basic</code>, <code>instagram_business_manage_comments</code>, <code>instagram_business_manage_insights</code>, <code>instagram_business_content_publish</code>.</li>
+                  <li>Paste the token, App Secret, and a random Webhook Verify Token here, switch mode to <strong>Live</strong>, and press <strong>Save Settings → Sync Now</strong>.</li>
+                  <li>For instant webhooks, point Meta's callback URL to <code>https://&lt;your-domain&gt;/webhooks/instagram</code> and subscribe to <code>comments</code>, <code>mentions</code>, <code>story_insights</code>, and <code>messages</code>.</li>
+                </ol>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Notification Delivery Log</h2>
+                  <span class="tag" id="rate-limit-tag">Rate: 0%</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Channel</th><th>Status</th><th>Detail</th></tr></thead>
+                    <tbody id="notif-logs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Media Detail Modal -->
+  <div class="modal-backdrop" id="media-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:15px;">Post Insights &amp; Comments</strong>
+        <button class="btn btn-sm btn-ghost" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
